@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asesmen Biotik dan Abiotik</title>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    
+    <style>
+        /* Pengaturan Dasar dan Palet Warna */
+        :root {
+            --dark-green: #043915;
+            --medium-green: #4c763b;
+            --light-green: #b0ce88;
+            --accent-yellow: #fefc8e;
+            --light-gray-bg: #f5f5f5;
+            --white: #FFFFFF;
+            --black: #000000;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: var(--light-gray-bg);
+            color: var(--black);
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Header Baru */
+        header {
+            background-color: var(--dark-green);
+            color: var(--white);
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px; /* Jarak antara logo dan teks */
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .header-logo {
+            height: 50px; /* Atur tinggi logo */
+            width: auto;
+        }
+        
+        header h1 {
+            font-size: 1.2em;
+            margin: 0;
+            flex-grow: 1; /* Membuat judul mengisi ruang yang tersedia */
+        }
+        
+        #progressInfo {
+            font-size: 0.9em;
+            font-style: italic;
+        }
+        
+        /* Konten Utama */
+        main {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* Styling untuk setiap bagian (section) */
+        section {
+            background-color: var(--white);
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        h2, h3 {
+            color: var(--dark-green);
+        }
+
+        /* Bagian Biodata */
+        #biodata input {
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            width: 100%;
+            box-sizing: border-box; /* Agar padding tidak menambah lebar */
+            margin-top: 5px;
+        }
+
+        /* Bagian Inventaris Item */
+        #item-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            min-height: 50px;
+            border: 2px dashed var(--light-green);
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+        }
+
+        .item {
+            background-color: var(--accent-yellow);
+            color: var(--black);
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: grab;
+            display: inline-block;
+            border: 1px solid var(--medium-green);
+            font-weight: bold;
+        }
+
+        /* Bagian Kategori (Biotik & Abiotik) */
+        #categories {
+            display: flex;
+            flex-direction: column; /* Ditumpuk secara vertikal untuk mobile */
+            gap: 20px;
+        }
+
+        .category-box {
+            width: 100%; /* Lebar penuh di mobile */
+            border: 3px dashed var(--medium-green);
+            padding: 15px;
+            min-height: 200px;
+            border-radius: 8px;
+            background-color: #f9f9f9;
+            box-sizing: border-box;
+        }
+        
+        /* Tombol */
+        button {
+            background-color: var(--medium-green);
+            color: var(--white);
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            width: 100%; /* Lebar penuh agar mudah diklik di mobile */
+            transition: background-color 0.3s;
+        }
+
+        button:hover {
+            background-color: var(--dark-green);
+        }
+
+        .pdf-button {
+            background-color: #c2185b; /* Warna berbeda untuk aksi final */
+        }
+        .pdf-button:hover {
+            background-color: #ad1457;
+        }
+        
+        /* Area Kesimpulan (Level 2) */
+        #conclusion-area {
+            background-color: var(--light-green);
+        }
+
+        .relationship-row {
+            display: flex;
+            flex-direction: column; /* Tumpuk secara vertikal */
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .biotik-item, .abiotik-item {
+            padding: 10px;
+            border: 1px solid var(--medium-green);
+            border-radius: 5px;
+            text-align: center;
+            background-color: var(--white);
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .biotik-item.selected, .abiotik-item.selected {
+            background-color: var(--dark-green);
+            color: var(--white);
+            font-weight: bold;
+        }
+        
+        .correct-pair {
+            background-color: #e0e0e0 !important;
+            border-color: var(--medium-green) !important;
+            cursor: default !important;
+            opacity: 0.7;
+            text-decoration: line-through;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Footer Baru */
+        footer {
+            background-color: var(--dark-green);
+            color: var(--white);
+            text-align: center;
+            padding: 15px;
+            margin-top: 20px;
+            font-size: 0.9em;
+        }
+
+    </style>
+</head>
+<body>
+    
+    <header>
+        <img id="logo" src="SEOLIS.png" alt="Logo Game" class="header-logo">
+        <div>
+            <h1>Asesmen Biotik dan Abiotik di dalam Ekosistem</h1>
+            <div id="progressInfo">Masukkan identitas untuk mulai</div>
+        </div>
+    </header>
+    
+    <main>
+        <section id="biodata">
+            <h2>Data Peserta Didik</h2>
+            <label for="studentName">Nama Detektif:</label>
+            <input type="text" id="studentName" placeholder="Masukkan nama Anda di sini">
+        </section>
+
+        <section id="inventory">
+            <h2>Daftar Temuan di Ekosistem Mini:</h2>
+            <div id="item-list"></div>
+            <button id="check-button" onclick="checkAnswers()">Kirim Hasil Deteksi! (Level 1)</button>
+        </section>
+
+        <section id="categories">
+            <div class="category-box" id="biotik-box" ondrop="drop(event)" ondragover="allowDrop(event)">
+                <h3>🔬 Komponen BIOTIK (Makhluk Hidup)</h3>
+            </div>
+            <div class="category-box" id="abiotik-box" ondrop="drop(event)" ondragover="allowDrop(event)">
+                <h3>🗿 Komponen ABIOTIK (Benda Tak Hidup)</h3>
+            </div>
+        </section>
+
+        <section id="conclusion-area" class="hidden">
+            <h2>✅ Analisis dan Kesimpulan (Mencari Hubungan)</h2>
+            <p>Level 2: Pasangkan komponen yang saling membutuhkan!</p>
+            <div id="relationship-list"></div>
+            <button onclick="generatePDF()" class="pdf-button">Unduh Laporan PDF Akhir 📄</button>
+        </section>
+    </main>
+
+    <footer>
+        &copy; 2025 Seoludut Education Learning System
+    </footer>
+
+    <script>
+        // --- Data Permainan ---
+        const ITEMS = [
+            { name: "Bunga Mawar", type: "BIOTIK", id: "mawar" },
+            { name: "Semut", type: "BIOTIK", id: "semut" },
+            { name: "Daun Tanaman", type: "BIOTIK", id: "daun" },
+            { name: "Cacing Tanah", type: "BIOTIK", id: "cacing" },
+            { name: "Air", type: "ABIOTIK", id: "air" },
+            { name: "Tanah", type: "ABIOTIK", id: "tanah" },
+            { name: "Batu Kecil", type: "ABIOTIK", id: "batu" },
+            { name: "Sinar Matahari", type: "ABIOTIK", id: "sinar" },
+        ];
+
+        const RELATIONSHIPS = [
+            { bioticId: "mawar", abioticId: "air", explanation: "Bunga Mawar membutuhkan Air untuk hidup dan membuat makanan (fotosintesis)." },
+            { bioticId: "cacing", abioticId: "tanah", explanation: "Cacing Tanah membuat Tanah menjadi gembur. Mereka hidup dan bekerja di lingkungan Tanah." },
+            { bioticId: "daun", abioticId: "sinar", explanation: "Daun Tanaman menggunakan Sinar Matahari sebagai energi utama untuk fotosintesis." },
+            { bioticId: "semut", abioticId: "batu", explanation: "Semut menggunakan Batu Kecil atau kerikil di tanah untuk membuat sarang dan jalanan, sebagai pelindung sarangnya." },
+        ];
+
+        let selectedBiotic = null;
+        let selectedAbiotic = null;
+        let correctRelationships = 0;
+        let finalReportData = {};
+
+        // --- Fungsi untuk update teks di header ---
+        function updateProgressInfo(text) {
+            document.getElementById('progressInfo').textContent = text;
+        }
+        
+        // Event listener untuk input nama
+        document.getElementById('studentName').addEventListener('input', function() {
+            if (this.value.trim() !== '') {
+                updateProgressInfo(`Halo ${this.value}, silakan mulai mengelompokkan.`);
+            } else {
+                updateProgressInfo('Masukkan identitas untuk mulai');
+            }
+        });
+
+        // --- Inisialisasi Game (Level 1 Setup) ---
+        function initializeGame() {
+            const itemList = document.getElementById('item-list');
+            itemList.innerHTML = ''; 
+            // Acak urutan item agar setiap kali main berbeda
+            const shuffledItems = ITEMS.sort(() => Math.random() - 0.5);
+            shuffledItems.forEach(item => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'item';
+                itemDiv.textContent = item.name;
+                itemDiv.setAttribute('draggable', true);
+                itemDiv.setAttribute('id', item.id);
+                itemDiv.setAttribute('data-type', item.type); 
+                itemDiv.addEventListener('dragstart', drag);
+                itemList.appendChild(itemDiv);
+            });
+            document.getElementById('conclusion-area').classList.add('hidden');
+        }
+
+        // --- Fungsi Drag and Drop ---
+        function allowDrop(ev) { ev.preventDefault(); }
+        function drag(ev) { ev.dataTransfer.setData("text", ev.target.id); }
+        function drop(ev) {
+            ev.preventDefault();
+            const data = ev.dataTransfer.getData("text");
+            const draggedElement = document.getElementById(data);
+            const dropTarget = ev.currentTarget;
+            if (dropTarget.classList.contains('category-box')) {
+                dropTarget.appendChild(draggedElement);
+            }
+        }
+
+        // --- Pengecekan Jawaban (Level 1) ---
+        function checkAnswers() {
+            const studentName = document.getElementById('studentName').value;
+            if (!studentName.trim()) {
+                alert("Harap masukkan Nama Detektif terlebih dahulu!");
+                return;
+            }
+
+            let correctCount = 0;
+            let totalItems = ITEMS.length;
+            let wrongItems = [];
+            let biotikList = [];
+            let abiotikList = [];
+
+            ITEMS.forEach(item => {
+                const currentElement = document.getElementById(item.id);
+                if (currentElement) {
+                    const parentId = currentElement.parentElement.id;
+                    if (item.type === "BIOTIK" && parentId === "biotik-box") {
+                        correctCount++;
+                        biotikList.push(item.name);
+                    } else if (item.type === "ABIOTIK" && parentId === "abiotik-box") {
+                        correctCount++;
+                        abiotikList.push(item.name);
+                    } else {
+                        wrongItems.push(item.name);
+                    }
+                }
+            });
+
+            if (correctCount === totalItems) {
+                alert(`🎉 HEBAT! Semua ${totalItems} benda sudah BENAR! Lanjut ke Level 2.`);
+                finalReportData.grouping = { biotik: biotikList, abiotik: abiotikList, score: totalItems };
+                document.getElementById('check-button').style.display = 'none';
+                document.getElementById('conclusion-area').classList.remove('hidden');
+                
+                updateProgressInfo("Level 2: Pasangkan komponen yang berhubungan!"); // Update header
+                prepareRelationshipPhase();
+            } else {
+                alert(`⚠️ Ups, ada yang salah! Coba cek kembali item: ${wrongItems.join(', ')}.`);
+            }
+        }
+
+        // --- Setup Level 2 (Hubungan) ---
+        function prepareRelationshipPhase() {
+            const relationshipList = document.getElementById('relationship-list');
+            relationshipList.innerHTML = '';
+
+            const biotikItems = Array.from(document.getElementById('biotik-box').children);
+            const abiotikItems = Array.from(document.getElementById('abiotik-box').children);
+
+            const bioRow = document.createElement('div');
+            bioRow.className = 'relationship-row';
+            bioRow.innerHTML = `<h3>Komponen Biotik:</h3>`;
+            biotikItems.forEach(b => {
+                const bDiv = document.createElement('div');
+                bDiv.className = 'biotik-item';
+                bDiv.setAttribute('data-id', b.id);
+                bDiv.textContent = b.textContent;
+                bDiv.onclick = selectItem;
+                bioRow.appendChild(bDiv);
+            });
+            relationshipList.appendChild(bioRow);
+            
+            const abioRow = document.createElement('div');
+            abioRow.className = 'relationship-row';
+            abioRow.innerHTML = `<h3>Komponen Abiotik:</h3>`;
+            abiotikItems.forEach(a => {
+                const aDiv = document.createElement('div');
+                aDiv.className = 'abiotik-item';
+                aDiv.setAttribute('data-id', a.id);
+                aDiv.textContent = a.textContent;
+                aDiv.onclick = selectItem;
+                abioRow.appendChild(aDiv);
+            });
+            relationshipList.appendChild(abioRow);
+            
+            finalReportData.relationships = [];
+        }
+
+        // --- Memilih dan Mengecek Hubungan (Level 2) ---
+        function selectItem(event) {
+            const item = event.target;
+            if (item.classList.contains('correct-pair')) return;
+
+            const isBiotic = item.classList.contains('biotik-item');
+            
+            document.querySelectorAll(isBiotic ? '.biotik-item:not(.correct-pair)' : '.abiotik-item:not(.correct-pair)').forEach(el => el.classList.remove('selected'));
+            item.classList.add('selected');
+
+            if (isBiotic) {
+                selectedBiotic = item.getAttribute('data-id');
+            } else {
+                selectedAbiotic = item.getAttribute('data-id');
+            }
+
+            if (selectedBiotic && selectedAbiotic) {
+                checkRelationship();
+            }
+        }
+
+        function checkRelationship() {
+            const match = RELATIONSHIPS.find(r => r.bioticId === selectedBiotic && r.abioticId === selectedAbiotic);
+            const bioElement = document.querySelector(`.biotik-item[data-id="${selectedBiotic}"]`);
+            const abioElement = document.querySelector(`.abiotik-item[data-id="${selectedAbiotic}"]`);
+
+            if (match) {
+                correctRelationships++;
+                alert(`🌟 BENAR! ${bioElement.textContent} membutuhkan ${abioElement.textContent}. \nPenjelasan: ${match.explanation}`);
+
+                bioElement.classList.add('correct-pair');
+                abioElement.classList.add('correct-pair');
+                
+                finalReportData.relationships.push({
+                    biotic: bioElement.textContent,
+                    abiotic: abioElement.textContent,
+                    explanation: match.explanation
+                });
+
+                if (correctRelationships === RELATIONSHIPS.length) {
+                    alert("🏆 Selamat! Kamu telah menemukan semua hubungan. Silakan unduh laporanmu.");
+                    updateProgressInfo("Semua tugas selesai! Unduh laporanmu."); // Update header
+                }
+
+            } else {
+                alert(`❌ Bukan Pasangan Kunci! Coba pasangkan yang lain!`);
+            }
+
+            document.querySelectorAll('.biotik-item, .abiotik-item').forEach(el => el.classList.remove('selected'));
+            selectedBiotic = null;
+            selectedAbiotic = null;
+        }
+
+        // --- Fungsi Pembuatan Laporan PDF (Tidak ada perubahan signifikan) ---
+        function generatePDF() {
+            if (typeof window.jspdf === 'undefined' || typeof window.jspdf.jsPDF === 'undefined') {
+                alert("Kesalahan: Pustaka jsPDF tidak dimuat. Cek koneksi internet Anda.");
+                return;
+            }
+            
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            const studentName = document.getElementById('studentName').value;
+            let y = 15;
+
+            // Judul Laporan
+            doc.setFontSize(18);
+            doc.text("LAPORAN DETEKTIF EKOSISTEM MINI", 105, y, null, null, "center");
+            y += 10;
+            doc.setLineWidth(0.5);
+            doc.line(20, y, 190, y);
+            y += 10;
+            
+            doc.setFontSize(12);
+            doc.text(`Nama Detektif: ${studentName}`, 20, y);
+            y += 7;
+            doc.text(`Tanggal Pengerjaan: ${new Date().toLocaleDateString('id-ID')}`, 20, y);
+            y += 15;
+
+            // Hasil Level 1
+            doc.setFontSize(14);
+            doc.text("HASIL LEVEL 1: PENGELOMPOKAN", 20, y);
+            y += 7;
+            doc.setFontSize(11);
+            
+            doc.text(`Komponen BIOTIK:`, 20, y);
+            doc.text(finalReportData.grouping.biotik.join(', '), 20, y + 5);
+            y += 12;
+
+            doc.text(`Komponen ABIOTIK:`, 20, y);
+            doc.text(finalReportData.grouping.abiotik.join(', '), 20, y + 5);
+            y += 15;
+            
+            // Hasil Level 2
+            doc.setFontSize(14);
+            doc.text("HASIL LEVEL 2: KETERKAITAN EKOSISTEM", 20, y);
+            y += 7;
+            doc.setFontSize(11);
+            
+            const totalRelationships = RELATIONSHIPS.length;
+            doc.text(`Skor Hubungan: ${correctRelationships} dari ${totalRelationships} benar.`, 20, y);
+            y += 10;
+            
+            finalReportData.relationships.forEach((rel) => {
+                if (y > 260) { // Cek jika butuh halaman baru
+                    doc.addPage();
+                    y = 15;
+                }
+                doc.setFont(undefined, 'bold');
+                doc.text(`- Hubungan: ${rel.biotic} & ${rel.abiotic}`, 20, y);
+                doc.setFont(undefined, 'normal');
+                const explanationLines = doc.splitTextToSize(`  Penjelasan: ${rel.explanation}`, 170);
+                doc.text(explanationLines, 20, y + 6);
+                y += (explanationLines.length * 5) + 8;
+            });
+            
+            // Kesimpulan Akhir
+            y += 10;
+            const finalMessage = correctRelationships === totalRelationships 
+                ? "Kesimpulan: Detektif berhasil menemukan semua hubungan kunci dan memahami konsep keseimbangan ekosistem!"
+                : "Kesimpulan: Detektif perlu meninjau kembali beberapa hubungan kunci untuk mencapai pemahaman penuh.";
+            
+            const conclusionLines = doc.splitTextToSize(finalMessage, 170);
+            doc.text(conclusionLines, 20, y);
+            
+            // Simpan file
+            doc.save(`Laporan_Detektif_Biotik_Abiotik_${studentName}.pdf`);
+            alert("Laporan PDF berhasil dibuat!");
+        }
+
+        // Jalankan game saat halaman dimuat
+        document.addEventListener('DOMContentLoaded', initializeGame);
+    </script>
+</body>
+</html>
