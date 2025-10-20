@@ -34,19 +34,19 @@
             padding: 10px 20px;
             display: flex;
             align-items: center;
-            gap: 15px; /* Jarak antara logo dan teks */
+            gap: 15px;
             box-shadow: 0 2px 5px rgba(0,0,0,0.2);
         }
 
         .header-logo {
-            height: 50px; /* Atur tinggi logo */
+            height: 50px;
             width: auto;
         }
         
         header h1 {
             font-size: 1.2em;
             margin: 0;
-            flex-grow: 1; /* Membuat judul mengisi ruang yang tersedia */
+            flex-grow: 1;
         }
         
         #progressInfo {
@@ -80,7 +80,7 @@
             border-radius: 5px;
             border: 1px solid #ccc;
             width: 100%;
-            box-sizing: border-box; /* Agar padding tidak menambah lebar */
+            box-sizing: border-box;
             margin-top: 5px;
         }
 
@@ -102,20 +102,32 @@
             padding: 8px 15px;
             border-radius: 20px;
             cursor: grab;
-            display: inline-block;
+            display: flex; 
+            align-items: center;
+            gap: 5px;
             border: 1px solid var(--medium-green);
             font-weight: bold;
+        }
+
+        /* Styling untuk gambar di dalam item */
+        .item img {
+            width: 30px; 
+            height: 30px;
+            object-fit: contain; 
+            border-radius: 50%;
+            margin-right: 5px;
+            vertical-align: middle; /* Perbaikan tambahan */
         }
 
         /* Bagian Kategori (Biotik & Abiotik) */
         #categories {
             display: flex;
-            flex-direction: column; /* Ditumpuk secara vertikal untuk mobile */
+            flex-direction: column;
             gap: 20px;
         }
 
         .category-box {
-            width: 100%; /* Lebar penuh di mobile */
+            width: 100%;
             border: 3px dashed var(--medium-green);
             padding: 15px;
             min-height: 200px;
@@ -134,7 +146,7 @@
             cursor: pointer;
             font-size: 16px;
             font-weight: bold;
-            width: 100%; /* Lebar penuh agar mudah diklik di mobile */
+            width: 100%;
             transition: background-color 0.3s;
         }
 
@@ -143,7 +155,7 @@
         }
 
         .pdf-button {
-            background-color: #c2185b; /* Warna berbeda untuk aksi final */
+            background-color: #c2185b;
         }
         .pdf-button:hover {
             background-color: #ad1457;
@@ -156,7 +168,7 @@
 
         .relationship-row {
             display: flex;
-            flex-direction: column; /* Tumpuk secara vertikal */
+            flex-direction: column;
             gap: 10px;
             margin-bottom: 15px;
         }
@@ -246,16 +258,16 @@
     </footer>
 
     <script>
-        // --- Data Permainan ---
+        // --- Data Permainan (Path gambar HANYA NAMA FILE) ---
         const ITEMS = [
-            { name: "Bunga Mawar", type: "BIOTIK", id: "mawar" },
-            { name: "Semut", type: "BIOTIK", id: "semut" },
-            { name: "Daun Tanaman", type: "BIOTIK", id: "daun" },
-            { name: "Cacing Tanah", type: "BIOTIK", id: "cacing" },
-            { name: "Air", type: "ABIOTIK", id: "air" },
-            { name: "Tanah", type: "ABIOTIK", id: "tanah" },
-            { name: "Batu Kecil", type: "ABIOTIK", id: "batu" },
-            { name: "Sinar Matahari", type: "ABIOTIK", id: "sinar" },
+            { name: "Bunga Mawar", type: "BIOTIK", id: "mawar", image: "mawar.png" },
+            { name: "Semut", type: "BIOTIK", id: "semut", image: "semut.png" },
+            { name: "Daun Tanaman", type: "BIOTIK", id: "daun", image: "daun.png" },
+            { name: "Cacing Tanah", type: "BIOTIK", id: "cacing", image: "cacing.png" },
+            { name: "Air", type: "ABIOTIK", id: "air", image: "air.png" },
+            { name: "Tanah", type: "ABIOTIK", id: "tanah", image: "tanah.png" },
+            { name: "Batu Kecil", type: "ABIOTIK", id: "batu", image: "batu.png" },
+            { name: "Sinar Matahari", type: "ABIOTIK", id: "sinar", image: "sun.png" },
         ];
 
         const RELATIONSHIPS = [
@@ -284,7 +296,7 @@
             }
         });
 
-        // --- Inisialisasi Game (Level 1 Setup) ---
+        // --- Inisialisasi Game (Level 1 Setup - DIMODIFIKASI) ---
         function initializeGame() {
             const itemList = document.getElementById('item-list');
             itemList.innerHTML = ''; 
@@ -293,7 +305,18 @@
             shuffledItems.forEach(item => {
                 const itemDiv = document.createElement('div');
                 itemDiv.className = 'item';
-                itemDiv.textContent = item.name;
+                
+                // 1. Buat elemen gambar
+                const itemImage = document.createElement('img');
+                // Perubahan 2: Hapus 'images/' dari path src
+                itemImage.src = item.image; 
+                itemImage.alt = item.name;
+                
+                // 2. Tambahkan gambar dan teks nama item ke dalam div item
+                itemDiv.appendChild(itemImage);
+                itemDiv.appendChild(document.createTextNode(item.name));
+                
+                // Set atribut drag and drop
                 itemDiv.setAttribute('draggable', true);
                 itemDiv.setAttribute('id', item.id);
                 itemDiv.setAttribute('data-type', item.type); 
@@ -303,7 +326,7 @@
             document.getElementById('conclusion-area').classList.add('hidden');
         }
 
-        // --- Fungsi Drag and Drop ---
+        // --- Fungsi Drag and Drop (Tidak berubah) ---
         function allowDrop(ev) { ev.preventDefault(); }
         function drag(ev) { ev.dataTransfer.setData("text", ev.target.id); }
         function drop(ev) {
@@ -316,7 +339,7 @@
             }
         }
 
-        // --- Pengecekan Jawaban (Level 1) ---
+        // --- Pengecekan Jawaban (Level 1) (Tidak berubah) ---
         function checkAnswers() {
             const studentName = document.getElementById('studentName').value;
             if (!studentName.trim()) {
@@ -359,13 +382,13 @@
             }
         }
 
-        // --- Setup Level 2 (Hubungan) ---
+        // --- Setup Level 2 (Hubungan) (Tidak berubah) ---
         function prepareRelationshipPhase() {
             const relationshipList = document.getElementById('relationship-list');
             relationshipList.innerHTML = '';
 
-            const biotikItems = Array.from(document.getElementById('biotik-box').children);
-            const abiotikItems = Array.from(document.getElementById('abiotik-box').children);
+            const biotikItems = Array.from(document.getElementById('biotik-box').children).map(el => ({id: el.id, name: el.textContent.trim()}));
+            const abiotikItems = Array.from(document.getElementById('abiotik-box').children).map(el => ({id: el.id, name: el.textContent.trim()}));
 
             const bioRow = document.createElement('div');
             bioRow.className = 'relationship-row';
@@ -374,7 +397,7 @@
                 const bDiv = document.createElement('div');
                 bDiv.className = 'biotik-item';
                 bDiv.setAttribute('data-id', b.id);
-                bDiv.textContent = b.textContent;
+                bDiv.textContent = b.name;
                 bDiv.onclick = selectItem;
                 bioRow.appendChild(bDiv);
             });
@@ -387,7 +410,7 @@
                 const aDiv = document.createElement('div');
                 aDiv.className = 'abiotik-item';
                 aDiv.setAttribute('data-id', a.id);
-                aDiv.textContent = a.textContent;
+                aDiv.textContent = a.name;
                 aDiv.onclick = selectItem;
                 abioRow.appendChild(aDiv);
             });
@@ -396,7 +419,7 @@
             finalReportData.relationships = [];
         }
 
-        // --- Memilih dan Mengecek Hubungan (Level 2) ---
+        // --- Memilih dan Mengecek Hubungan (Level 2) (Tidak berubah) ---
         function selectItem(event) {
             const item = event.target;
             if (item.classList.contains('correct-pair')) return;
@@ -449,7 +472,7 @@
             selectedAbiotic = null;
         }
 
-        // --- Fungsi Pembuatan Laporan PDF (Tidak ada perubahan signifikan) ---
+        // --- Fungsi Pembuatan Laporan PDF (Tidak berubah) ---
         function generatePDF() {
             if (typeof window.jspdf === 'undefined' || typeof window.jspdf.jsPDF === 'undefined') {
                 alert("Kesalahan: Pustaka jsPDF tidak dimuat. Cek koneksi internet Anda.");
@@ -482,11 +505,11 @@
             doc.setFontSize(11);
             
             doc.text(`Komponen BIOTIK:`, 20, y);
-            doc.text(finalReportData.grouping.biotik.join(', '), 20, y + 5);
+            doc.text(doc.splitTextToSize(finalReportData.grouping.biotik.join(', '), 170), 20, y + 5);
             y += 12;
 
             doc.text(`Komponen ABIOTIK:`, 20, y);
-            doc.text(finalReportData.grouping.abiotik.join(', '), 20, y + 5);
+            doc.text(doc.splitTextToSize(finalReportData.grouping.abiotik.join(', '), 170), 20, y + 5);
             y += 15;
             
             // Hasil Level 2
